@@ -13,6 +13,7 @@ import { serializeDeck } from "../cards/serialize";
 import { Deck, flattenDeck } from "../cards/types";
 import { validateDeck } from "../cards/validate";
 import { browseHtml } from "../webview/browse.html";
+import { getKatexUris } from "../webview/katex";
 import { STUDY_VIEW_TYPE } from "./studyEditor";
 
 export const BROWSE_VIEW_TYPE = "flashcardEditor.browse";
@@ -35,9 +36,15 @@ export class FlashBrowseEditorProvider implements vscode.CustomTextEditorProvide
     document: vscode.TextDocument,
     webviewPanel: vscode.WebviewPanel
   ): Promise<void> {
-    webviewPanel.webview.options = { enableScripts: true };
+    webviewPanel.webview.options = {
+      enableScripts: true,
+      localResourceRoots: [
+        vscode.Uri.joinPath(this.context.extensionUri, "media"),
+      ],
+    };
     const nonce = getNonce();
-    webviewPanel.webview.html = browseHtml(nonce, webviewPanel.webview.cspSource);
+    const katex = getKatexUris(webviewPanel.webview, this.context.extensionUri);
+    webviewPanel.webview.html = browseHtml(nonce, webviewPanel.webview.cspSource, katex);
 
     let lastErrorSig = "";
 

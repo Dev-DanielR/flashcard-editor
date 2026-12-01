@@ -1,13 +1,15 @@
+import { MATH_RENDER_JS, type KatexUris } from "./katex";
 import { THEME_CSS } from "./theme.css";
 
-export function browseHtml(nonce: string, cspSource: string): string {
+export function browseHtml(nonce: string, cspSource: string, katex: KatexUris): string {
   return `<!DOCTYPE html>
 <html lang="en">
 <head>
 <meta charset="UTF-8"/>
-<meta http-equiv="Content-Security-Policy" content="default-src 'none'; style-src ${cspSource} 'unsafe-inline'; script-src 'nonce-${nonce}';"/>
+<meta http-equiv="Content-Security-Policy" content="default-src 'none'; style-src ${cspSource} 'unsafe-inline'; script-src 'nonce-${nonce}' ${cspSource}; font-src ${cspSource};"/>
 <meta name="viewport" content="width=device-width, initial-scale=1.0"/>
 <title>Flashcard Browse</title>
+<link rel="stylesheet" href="${katex.css}"/>
 <style>
 ${THEME_CSS}
 .meta {
@@ -65,18 +67,22 @@ ${THEME_CSS}
 .card .q {
   font-weight: 600;
   margin: 2px 0 8px;
-  white-space: pre-wrap;
 }
 .card .a {
   font-size: 13px;
   line-height: 1.45;
-  white-space: pre-wrap;
   color: var(--vscode-descriptionForeground);
 }
 .card .a summary {
   cursor: pointer;
   color: var(--vscode-textLink-foreground);
   margin-bottom: 4px;
+}
+.card .q .katex-display,
+.card .a .katex-display {
+  margin: 0.5em 0;
+  overflow-x: auto;
+  overflow-y: hidden;
 }
 .card .tags { margin-top: 8px; }
 .card .actions {
@@ -132,6 +138,8 @@ ${THEME_CSS}
   </div>
   <div class="meta" id="meta"></div>
   <div class="body" id="list"></div>
+<script nonce="${nonce}" src="${katex.js}"></script>
+<script nonce="${nonce}" src="${katex.autoRender}"></script>
 <script nonce="${nonce}">
 const vscode = acquireVsCodeApi();
 const NEW_ID = '__new__';
@@ -151,6 +159,7 @@ let state = {
 function esc(s) {
   return String(s ?? '').replace(/[&<>"']/g, c => ({'&':'&amp;','<':'&lt;','>':'&gt;','"':'&quot;',"'":'&#39;'}[c]));
 }
+${MATH_RENDER_JS}
 
 function matches(card, q) {
   if (!q) return true;
@@ -288,8 +297,8 @@ function render() {
     const open = state.expandAll ? ' open' : '';
     html += '<div class="card" data-id="'+esc(c.id)+'">'+
       '<div class="section muted">'+esc(c.id)+'</div>'+
-      '<div class="q">'+esc(c.q)+'</div>'+
-      '<details class="a"'+open+'><summary>Answer</summary><div>'+esc(c.a)+'</div></details>'+
+      '<div class="q">'+renderMathHtml(c.q)+'</div>'+
+      '<details class="a"'+open+'><summary>Answer</summary><div>'+renderMathHtml(c.a)+'</div></details>'+
       (tags ? '<div class="tags">'+tags+'</div>' : '')+
       '<div class="actions">'+
         '<button type="button" class="secondary" data-edit="'+esc(c.id)+'">Edit</button>'+

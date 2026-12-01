@@ -1,13 +1,15 @@
+import { MATH_RENDER_JS, type KatexUris } from "./katex";
 import { THEME_CSS } from "./theme.css";
 
-export function studyHtml(nonce: string, cspSource: string): string {
+export function studyHtml(nonce: string, cspSource: string, katex: KatexUris): string {
   return `<!DOCTYPE html>
 <html lang="en">
 <head>
 <meta charset="UTF-8"/>
-<meta http-equiv="Content-Security-Policy" content="default-src 'none'; style-src ${cspSource} 'unsafe-inline'; script-src 'nonce-${nonce}';"/>
+<meta http-equiv="Content-Security-Policy" content="default-src 'none'; style-src ${cspSource} 'unsafe-inline'; script-src 'nonce-${nonce}' ${cspSource}; font-src ${cspSource};"/>
 <meta name="viewport" content="width=device-width, initial-scale=1.0"/>
 <title>Flashcard Study</title>
+<link rel="stylesheet" href="${katex.css}"/>
 <style>
 ${THEME_CSS}
 .study-body {
@@ -54,15 +56,23 @@ ${THEME_CSS}
   font-size: 18px;
   line-height: 1.4;
   font-weight: 600;
-  white-space: pre-wrap;
 }
 .flip-card .answer {
   font-size: 15px;
   line-height: 1.5;
-  white-space: pre-wrap;
   border-top: 1px solid var(--vscode-widget-border, var(--vscode-panel-border));
   padding-top: 12px;
   margin-top: 4px;
+}
+.flip-card .prompt .katex,
+.flip-card .answer .katex {
+  font-size: 1.05em;
+}
+.flip-card .prompt .katex-display,
+.flip-card .answer .katex-display {
+  margin: 0.6em 0;
+  overflow-x: auto;
+  overflow-y: hidden;
 }
 .flip-card .hint {
   margin-top: auto;
@@ -130,6 +140,8 @@ select#section {
       <button type="button" class="secondary" id="known">Mark known</button>
     </div>
   </div>
+<script nonce="${nonce}" src="${katex.js}"></script>
+<script nonce="${nonce}" src="${katex.autoRender}"></script>
 <script nonce="${nonce}">
 const vscode = acquireVsCodeApi();
 const saved = vscode.getState() || {};
@@ -149,6 +161,7 @@ let state = {
 function esc(s) {
   return String(s ?? '').replace(/[&<>"']/g, c => ({'&':'&amp;','<':'&lt;','>':'&gt;','"':'&quot;',"'":'&#39;'}[c]));
 }
+${MATH_RENDER_JS}
 
 function persist() {
   vscode.setState({
@@ -232,7 +245,7 @@ function render() {
     sectionName.textContent = '';
     prompt.textContent = 'No cards match.';
     answer.hidden = true;
-    answer.textContent = '';
+    answer.innerHTML = '';
     knownMark.hidden = true;
     hint.textContent = 'Widen the section or search filter.';
     persist();
@@ -242,8 +255,8 @@ function render() {
   const card = cards[state.index];
   sideLabel.textContent = state.flipped ? 'Answer' : 'Question';
   sectionName.textContent = card.sectionName;
-  prompt.textContent = card.q;
-  answer.textContent = card.a;
+  prompt.innerHTML = renderMathHtml(card.q);
+  answer.innerHTML = renderMathHtml(card.a);
   answer.hidden = !state.flipped;
   knownMark.hidden = !state.known.has(card.id);
   hint.textContent = state.flipped

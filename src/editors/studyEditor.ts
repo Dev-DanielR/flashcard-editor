@@ -2,6 +2,7 @@ import * as vscode from "vscode";
 import { parseDeckWithErrors } from "../cards/parse";
 import { flattenDeck } from "../cards/types";
 import { validateDeck } from "../cards/validate";
+import { getKatexUris } from "../webview/katex";
 import { studyHtml } from "../webview/study.html";
 
 export const STUDY_VIEW_TYPE = "flashcardEditor.study";
@@ -24,9 +25,15 @@ export class FlashStudyEditorProvider implements vscode.CustomTextEditorProvider
     document: vscode.TextDocument,
     webviewPanel: vscode.WebviewPanel
   ): Promise<void> {
-    webviewPanel.webview.options = { enableScripts: true };
+    webviewPanel.webview.options = {
+      enableScripts: true,
+      localResourceRoots: [
+        vscode.Uri.joinPath(this.context.extensionUri, "media"),
+      ],
+    };
     const nonce = getNonce();
-    webviewPanel.webview.html = studyHtml(nonce, webviewPanel.webview.cspSource);
+    const katex = getKatexUris(webviewPanel.webview, this.context.extensionUri);
+    webviewPanel.webview.html = studyHtml(nonce, webviewPanel.webview.cspSource, katex);
 
     let lastErrorSig = "";
 

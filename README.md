@@ -31,6 +31,7 @@ Use **View: Reopen Editor With…** on a `.flashcard` file to switch modes.
 - `id` values should be unique across the deck.
 - `tags` is optional.
 - Answers may contain newlines (JSON strings).
+- Study/Browse render LaTeX with KaTeX: `$inline$`, `$$display$$`, `\(...\)`, `\[...\]`.
 
 ## Study shortcuts
 

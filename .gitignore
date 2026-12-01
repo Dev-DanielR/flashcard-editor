@@ -1,5 +1,6 @@
 node_modules/
 out/
 dist/
+media/katex/
 *.vsix
 .DS_Store

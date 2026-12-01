@@ -8,14 +8,20 @@
       "cards": [
         {
           "id": "b1",
-          "q": "What is 2+2?",
-          "a": "4",
+          "q": "What is $2+2$?",
+          "a": "$4$",
           "tags": ["math"]
         },
         {
           "id": "b2",
           "q": "Capital of France?",
           "a": "Paris"
+        },
+        {
+          "id": "b3",
+          "q": "Quadratic formula",
+          "a": "$$x = \\frac{-b \\pm \\sqrt{b^2-4ac}}{2a}$$",
+          "tags": ["math", "latex"]
         }
       ]
     },
